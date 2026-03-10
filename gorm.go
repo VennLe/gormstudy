@@ -14,67 +14,67 @@ import (
 	"gorm.io/gorm/schema"
 )
 
-// for Config.cacheStore store PreparedStmtDB key
+// 用于 Config.cacheStore 存储 PreparedStmtDB 的键。
 const preparedStmtDBKey = "preparedStmt"
 
-// Config GORM config
+// Config GORM 配置
 type Config struct {
-	// GORM perform single create, update, delete operations in transactions by default to ensure database data integrity
-	// You can disable it by setting `SkipDefaultTransaction` to true
+	// GORM 默认在事务中执行单个的创建、更新、删除操作，以确保数据库数据的完整性。
+	// 你可以通过将 SkipDefaultTransaction 设置为 true 来禁用它。
 	SkipDefaultTransaction    bool
 	DefaultTransactionTimeout time.Duration
 	DefaultContextTimeout     time.Duration
 
-	// NamingStrategy tables, columns naming strategy
+	// NamingStrategy 表、列的命名策略
 	NamingStrategy schema.Namer
-	// FullSaveAssociations full save associations
+	// FullSaveAssociations 完全保存关联关系
 	FullSaveAssociations bool
 	// Logger
 	Logger logger.Interface
-	// NowFunc the function to be used when creating a new timestamp
+	// NowFunc 创建新时间戳时使用的函数
 	NowFunc func() time.Time
-	// DryRun generate sql without execute
+	// DryRun 生成 SQL 但不执行
 	DryRun bool
-	// PrepareStmt executes the given query in cached statement
+	// PrepareStmt 在缓存的语句中执行给定的查询
 	PrepareStmt bool
-	// PrepareStmt cache support LRU expired,
-	// default maxsize=int64 Max value and ttl=1h
+	// PrepareStmt 缓存支持 LRU 过期机制，
+	// 默认的 maxsize 为 int64 类型的最大值，ttl 为 1 小时。
 	PrepareStmtMaxSize int
 	PrepareStmtTTL     time.Duration
 
-	// DisableAutomaticPing
+	// DisableAutomaticPing 禁用自动连接检测
 	DisableAutomaticPing bool
-	// DisableForeignKeyConstraintWhenMigrating
+	// DisableForeignKeyConstraintWhenMigrating 在迁移时禁用外键约束
 	DisableForeignKeyConstraintWhenMigrating bool
 	// IgnoreRelationshipsWhenMigrating
 	IgnoreRelationshipsWhenMigrating bool
-	// DisableNestedTransaction disable nested transaction
+	// DisableNestedTransaction 禁用嵌套事务
 	DisableNestedTransaction bool
-	// AllowGlobalUpdate allow global update
+	// AllowGlobalUpdate 允许全局更新操作。
 	AllowGlobalUpdate bool
-	// QueryFields executes the SQL query with all fields of the table
+	// QueryFields 执行包含表所有字段的 SQL 查询。
 	QueryFields bool
-	// CreateBatchSize default create batch size
+	// CreateBatchSize 默认的批量创建大小。
 	CreateBatchSize int
-	// TranslateError enabling error translation
+	// TranslateError 启用错误翻译功能。
 	TranslateError bool
-	// PropagateUnscoped propagate Unscoped to every other nested statement
+	// PropagateUnscoped 将 Unscoped 状态传播到每一个其他嵌套语句。
 	PropagateUnscoped bool
 
-	// ClauseBuilders clause builder
+	// ClauseBuilders 子句构建器。
 	ClauseBuilders map[string]clause.ClauseBuilder
-	// ConnPool db conn pool
+	// ConnPool 数据库连接池。
 	ConnPool ConnPool
-	// Dialector database dialector
+	// Dialector 数据库方言适配器。
 	Dialector
-	// Plugins registered plugins
+	// Plugins 已注册的插件。
 	Plugins map[string]Plugin
 
 	callbacks  *callbacks
 	cacheStore *sync.Map
 }
 
-// Apply update config to new config
+// Apply 将更新配置应用到新的配置中。
 func (c *Config) Apply(config *Config) error {
 	if config != c {
 		*config = *c
@@ -82,7 +82,7 @@ func (c *Config) Apply(config *Config) error {
 	return nil
 }
 
-// AfterInitialize initialize plugins after db connected
+// AfterInitialize 在数据库连接后初始化插件。
 func (c *Config) AfterInitialize(db *DB) error {
 	if db != nil {
 		for _, plugin := range c.Plugins {
@@ -128,7 +128,7 @@ type Session struct {
 	CreateBatchSize          int
 }
 
-// Open initialize db session based on dialector
+// Open 基于数据库方言适配器（dialector）初始化一个数据库会话。
 func Open(dialector Dialector, opts ...Option) (db *DB, err error) {
 	config := &Config{}
 
